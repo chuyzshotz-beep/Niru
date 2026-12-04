@@ -1,0 +1,30 @@
+name: AstroQuant historical backtest
+on:
+  push:
+    branches: [astroquant-historical-backtest-2026]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ASTROQUANT_PLACEBOS: '10000'
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas requests pyswisseph scikit-learn
+      - run: python astroquant/backtest.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: astroquant-evidence
+          path: |
+            astroquant/out/
+            astroquant/data/*.csv
+          retention-days: 7
