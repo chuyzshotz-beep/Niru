@@ -1,0 +1,27 @@
+name: AstroQuant 2026 weekly challenge
+on:
+  push:
+    branches: [astroquant-historical-backtest-2026]
+    paths: ['astroquant/season_2026.py', '.github/workflows/astroquant-2026.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas requests pyswisseph scikit-learn
+      - run: python astroquant/season_2026.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: astroquant-2026-evidence
+          path: astroquant/out_2026/
